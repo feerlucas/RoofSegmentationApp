@@ -1,58 +1,102 @@
-# Roof Segmentation 🏠💡
+# Roof Segmentation App
 
-Bem-vindo ao Roof Segmentation, um projeto inovador que permite identificar e segmentar telhados em imagens aéreas. Utilizando a poderosa biblioteca OpenCV para processamento de imagem e uma interface gráfica amigável baseada em Tkinter, você pode selecionar uma imagem aérea e transformá-la, destacando os telhados em um vibrante tom de verde.
+Aplicativo em Python para destacar regiões candidatas a telhados em imagens aéreas. O projeto usa OpenCV para processamento de imagem e oferece duas formas de uso: interface desktop em Tkinter e CLI para processamento em lote.
 
-![Interface do Programa](https://github.com/feerlucas/RoofSegmentationApp/assets/44868875/ffd5bd8c-4a20-4dc4-a208-6983bfaee78b)
+> Este projeto usa segmentação por limiar e contornos. Ele destaca regiões candidatas, mas não substitui um modelo treinado de visão computacional para detecção precisa em cenários reais complexos.
 
-**Conheça o Roof Segmentation:**
+## Funcionalidades
 
-- **Transformação Visual**: Veja como suas imagens aéreas ganham vida enquanto os telhados se destacam em verde.
-
-- **Interface Intuitiva**: Nossa interface é fácil de usar, proporcionando uma experiência amigável a todos os usuários.
-
-- **Automatização Inteligente**: As imagens segmentadas são automaticamente salvas em uma pasta específica na sua área de trabalho.
+- Segmentação com pré-processamento, morfologia e filtro por área mínima.
+- Sobreposição verde preservando a imagem original como referência visual.
+- Salvamento automático da imagem segmentada e da máscara binária.
+- Interface desktop simples para selecionar imagens.
+- CLI para automatizar processamento em lote.
+- Testes automatizados e configuração de lint.
 
 ## Requisitos
 
-Antes de mergulhar no mundo dos telhados verdes, verifique se você tem os seguintes requisitos em seu sistema:
+- Python 3.10 ou superior.
+- Tkinter instalado no sistema para usar a interface gráfica.
 
-- **Python 3.x**
-- **OpenCV**
-- **Tkinter**
-- **Numpy**
+No Linux, se o Tkinter não estiver instalado:
 
-## Como Começar
+```bash
+sudo apt-get install python3-tk
+```
 
-É fácil começar com o Roof Segmentation. Siga estas etapas simples:
+## Instalação
 
-1. **Clone o Repositório**: Clone este repositório para o seu ambiente de desenvolvimento:
+Clone o repositório e instale o projeto em modo editável:
 
-   ```bash
-   git clone https://github.com/feerlucas/RoofSegmentationApp.git
+```bash
+git clone https://github.com/feerlucas/RoofSegmentationApp.git
+cd RoofSegmentationApp
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e .
+```
 
-2. **Navegue até a Pasta do Projeto:
-Use o comando cd para acessar a pasta do projeto:
+Para instalar também as ferramentas de desenvolvimento:
 
-   ```bash
-   cd RoofSegmentationApp
+```bash
+python -m pip install -e ".[dev]"
+```
 
-3. **Crie um Novo Projeto:
-Utilize a sua IDE preferida, como o Visual Studio Code, para criar um novo projeto dentro da pasta.
+## Uso
 
-4. **Instale as Dependências:
-Abra um terminal na pasta do projeto e execute o seguinte comando para instalar as bibliotecas necessárias:
+Interface desktop:
 
-   ```bash
-   pip install opencv-python-headless numpy
+```bash
+python roof.py
+```
 
- 5.**Execute o Programa:
-Inicie o código roof.py em seu ambiente de desenvolvimento.
+Também é possível abrir pelo módulo instalado:
 
-Agora, você está pronto para usar a interface gráfica, destacando telhados em suas imagens aéreas.
+```bash
+python -m roof_segmentation
+```
 
-Vamos lá, destaque seus telhados e deixe suas imagens aéreas mais vibrantes com o Roof Segmentation!
-![Interface do Programa](https://media.giphy.com/media/3oriO0OEd9QbLYvArS/giphy.gif)
+CLI:
 
+```bash
+roof-segmentation-cli caminho/para/imagem.png --output-dir saida
+```
 
-Este arquivo `readme.md` inclui as instruções para navegar até a pasta do projeto, criar um novo projeto e instalar as dependências necessárias. Certifique-se de que o ambiente de desenvolvimento esteja configurado adequadamente para a execução do código `roof.py`.
+Exemplo com ajuste de parâmetros:
 
+```bash
+roof-segmentation-cli imagem.png --threshold 130 --min-area 500
+```
+
+Por padrão, os arquivos são salvos em `~/Desktop/roofs` quando a área de trabalho existe. Caso contrário, são salvos em `~/roofs`.
+
+## Desenvolvimento
+
+Execute os testes:
+
+```bash
+pytest
+```
+
+Execute o lint:
+
+```bash
+ruff check .
+```
+
+Estrutura principal:
+
+```text
+roof.py                       # entrada compatível com a versão antiga
+roof_segmentation/
+  cli.py                      # comandos para processamento em lote
+  gui.py                      # interface Tkinter
+  segmentation.py             # pipeline de processamento de imagem
+tests/
+  test_segmentation.py        # testes do pipeline
+```
+
+## Limitações
+
+A abordagem atual é heurística: usa brilho, contornos e área mínima. Para resultados de produção em imagens aéreas variadas, o próximo passo recomendado é treinar ou integrar um modelo de segmentação supervisionada, como U-Net, DeepLab ou YOLO segmentation, com dataset anotado de telhados.
